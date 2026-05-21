@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sub4Unlock — Subscribe to Unlock</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23FF0000'/><polygon points='38,28 38,72 72,50' fill='white'/></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --red:      #FF0000;
+      --red-dark: #CC0000;
+      --red-glow: rgba(255,0,0,0.25);
+      --bg:       #0F0F0F;
+      --surface:  #1A1A1A;
+      --surface2: #242424;
+      --border:   #333333;
+      --text:     #FFFFFF;
+      --muted:    #AAAAAA;
+      --success:  #2ECC71;
+      --radius:   12px;
+      --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.no-select { user-select: none; -webkit-user-select: none; }
+
+    /* ─── Noise Overlay ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* ─── Top Bar ─── */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 60px;
+      background: rgba(15,15,15,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--red);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-icon svg { width: 20px; height: 20px; fill: white; }
+    .logo-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+    .logo-text span { color: var(--red); }
+
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .counter-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .counter-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+
+    /* ─── Main Layout ─── */
+    .main {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      padding: 90px 20px 60px;
+      display: flex; align-items: flex-start; justify-content: center;
+    }
+    .container { width: 100%; max-width: 680px; }
+
+    /* ─── Sections ─── */
+    .section { display: none; animation: fadeSlideUp 0.5s ease forwards; }
+    .section.active { display: block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      text-align: center;
+      padding: 48px 0 40px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,0,0,0.1);
+      border: 1px solid rgba(255,0,0,0.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--red);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 7vw, 68px);
+      line-height: 1;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--red); }
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--red), transparent);
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--red);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title svg { width: 14px; height: 14px; fill: var(--red); }
+
+    /* ─── Form Elements ─── */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red-glow);
+    }
+    .field input::placeholder { color: #555; }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 24px;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition);
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: white;
+      width: 100%;
+    }
+    .btn-primary:hover {
+      background: var(--red-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px var(--red-glow);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .btn-secondary:hover {
+      background: var(--border);
+      transform: translateY(-1px);
+    }
+    .btn-success {
+      background: var(--success);
+      color: white;
+      width: 100%;
+    }
+    .btn-success:hover { background: #27AE60; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(46,204,113,0.3); }
+
+    .btn svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    /* ─── Generated Link Box ─── */
+    .link-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 12px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.5;
+      max-height: 80px;
+      overflow-y: auto;
+      transition: border-color var(--transition);
+    }
+    .link-box:hover { border-color: var(--red); }
+
+    /* ─── Steps ─── */
+    .steps {
+      display: flex; gap: 8px;
+      margin-bottom: 28px;
+      padding: 0 4px;
+    }
+    .step {
+      flex: 1; height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      transition: background 0.4s ease;
+    }
+    .step.done { background: var(--red); }
+    .step.active { background: var(--red); animation: stepPulse 1.5s ease infinite; }
+
+    @keyframes stepPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ─── YouTube Embed ─── */
+    .yt-embed-wrap {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 20px;
+      aspect-ratio: 16/9;
+    }
+    .yt-embed-wrap iframe {
+      width: 100%; height: 100%;
+      border: none;
+      display: block;
+    }
+    .yt-embed-wrap .embed-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.8));
+      pointer-events: none;
+    }
+
+    /* ─── Lock Screen ─── */
+    .lock-screen {
+      text-align: center;
+      padding: 8px 0 20px;
+    }
+    .lock-icon {
+      width: 72px; height: 72px;
+      background: rgba(255,0,0,0.1);
+      border: 2px solid rgba(255,0,0,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      animation: lockPulse 2s ease infinite;
+    }
+    .lock-icon svg { width: 32px; height: 32px; fill: var(--red); }
+    @keyframes lockPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--red-glow); }
+      50% { box-shadow: 0 0 0 12px transparent; }
+    }
+
+    .lock-screen h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .lock-screen p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+
+    /* ─── Verify Step ─── */
+    .verify-box {
+      background: rgba(255,0,0,0.06);
+      border: 1px solid rgba(255,0,0,0.2);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .verify-box p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+
+    /* ─── Unlock Success ─── */
+    .unlock-success {
+      text-align: center;
+      padding: 20px 0 8px;
+    }
+    .success-icon {
+      width: 72px; height: 72px;
+      background: rgba(46,204,113,0.15);
+      border: 2px solid var(--success);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .success-icon svg { width: 32px; height: 32px; fill: var(--success); }
+    @keyframes successPop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .unlock-success h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 30px;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .unlock-success p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    .download-link-display {
+      background: var(--surface2);
+      border: 1px solid var(--success);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--success);
+      word-break: break-all;
+      margin-bottom: 16px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.5;
+      animation: fadeSlideUp 0.5s 0.2s ease both;
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 28px; right: 20px; left: 20px;
+      max-width: 360px;
+      margin: 0 auto;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      z-index: 999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { width: 20px; height: 20px; flex-shrink: 0; }
+    .toast.success { border-color: var(--success); }
+    .toast.success .toast-icon { fill: var(--success); }
+    .toast.error { border-color: var(--red); }
+    .toast.error .toast-icon { fill: var(--red); }
+
+    /* ─── Loading Spinner ─── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Loader Overlay ─── */
+    .loader-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px;
+    }
+    .loader-overlay.hidden { display: none; }
+    .loader-logo {
+      width: 60px; height: 60px;
+      background: var(--red);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      animation: logoPop 0.6s cubic-bezier(0.175,0.885,0.32,1.275);
+    }
+    .loader-logo svg { width: 32px; height: 32px; fill: white; }
+    @keyframes logoPop {
+      from { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .loader-bar {
+      width: 200px; height: 3px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%;
+      background: var(--red);
+      border-radius: 3px;
+      animation: loadBar 1s ease forwards;
+    }
+    @keyframes loadBar { from { width: 0; } to { width: 100%; } }
+    .loader-text { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    /* ─── How it works ─── */
+    .how-it-works {
+      padding: 16px 0 8px;
+    }
+    .how-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .how-step {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .how-step-num {
+      width: 28px; height: 28px;
+      background: var(--red);
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px;
+    }
+    .how-step p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ─── Divider ─── */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--red); text-decoration: none; }
+
+    /* ─── Confetti canvas ─── */
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 500px) {
+      .how-steps { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+      .hero h1 { font-size: 38px; }
+      .topbar { padding: 0 16px; }
+    }
+
+    /* ─── Pulse animation ─── */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader-overlay" id="loader">
+  <div class="loader-logo">
+    <svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+  </div>
+  <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+  <div class="loader-text">Loading Sub4Unlock...</div>
+</div>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <a href="?" class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+    </div>
+    <span class="logo-text">Sub<span>4</span>Unlock</span>
+  </a>
+  <div class="topbar-right">
+    <div class="counter-badge">
+      <div class="dot"></div>
+      <span id="visitCount">0 unlocks</span>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="container">
+
+    <!-- ══════════════════════════════════════════════════
+         SECTION 1: Creator Panel
+    ══════════════════════════════════════════════════ -->
+    <div class="section active" id="sec-creator">
+
+      <div class="hero">
+        <div class="hero-badge">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+          Creator Tool
+        </div>
+        <h1>Lock Your<br/><span>Download Link</span></h1>
+        <p>Generate a shareable link that requires visitors to subscribe before seeing your download URL.</p>
+      </div>
+
+      <!-- Input Card -->
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          Step 1 — Your Content
+        </div>
+
+        <div class="field">
+          <label>YouTube Video or Channel URL</label>
+          <input type="url" id="ytLink" placeholder="https://youtube.com/watch?v=... or @channel" />
+        </div>
+        <div class="field">
+          <label>Hidden Download / Source Link</label>
+          <input type="url" id="dlLink" placeholder="https://your-download-link.com/file.zip" />
+        </div>
+        <button class="btn btn-primary" onclick="generateLink()">
+          <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+          Generate Unlock Link
+        </button>
+      </div>
+
+      <!-- Generated Link Output (hidden initially) -->
+      <div class="card" id="outputCard" style="display:none">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          Your Shareable Link is Ready!
+        </div>
+        <div class="link-box" id="generatedLink">—</div>
+        <button class="btn btn-primary" onclick="copyLink()">
+          <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          Copy Link
+        </button>
+        <div class="divider" style="margin-top:16px">or</div>
+        <button class="btn btn-secondary" onclick="previewLink()">
+          <svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          Preview as Visitor
+        </button>
+      </div>
+
+      <!-- How it works -->
+      <div class="card how-it-works">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></svg>
+          How it Works
+        </div>
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-step-num">1</div>
+            <p>Paste your YouTube link & hidden download URL</p>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">2</div>
+            <p>Generate & share your unique unlock link</p>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">3</div>
+            <p>Visitors subscribe → link revealed instantly</p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /sec-creator -->
+
+
+    <!-- ══════════════════════════════════════════════════
+         SECTION 2: Visitor — Lock Screen
+    ══════════════════════════════════════════════════ -->
+    <div class="section" id="sec-visitor">
+
+      <!-- Step indicator -->
+      <div class="steps" id="stepIndicator">
+        <div class="step active" id="s1"></div>
+        <div class="step" id="s2"></div>
+        <div class="step" id="s3"></div>
+      </div>
+
+      <!-- Embedded YouTube Video -->
+      <div class="yt-embed-wrap" id="embedWrap">
+        <iframe id="ytEmbed" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        <div class="embed-overlay"></div>
+      </div>
+
+      <!-- Lock Card -->
+      <div class="card" id="lockCard">
+        <div class="lock-screen">
+          <div class="lock-icon">
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1h.01C13.71 2.9 15.1 4.3 15.1 6v2z"/></svg>
+          </div>
+          <h2>Subscribe to Unlock</h2>
+          <p>Subscribe to this YouTube channel to reveal the hidden download link. It only takes 2 seconds!</p>
+          <button class="btn btn-primary" id="subscribeBtn" onclick="openYouTube()">
+            <svg viewBox="0 0 24 24"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+            Subscribe Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Verify Card (hidden initially) -->
+      <div class="card" id="verifyCard" style="display:none">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          Step 2 — Verify Subscription
+        </div>
+        <div class="verify-box">
+          <p>Great! Once you've subscribed, click the button below to unlock the download link.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="verifySubscription()">
+          <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          I Subscribed — Unlock Now
+        </button>
+      </div>
+
+    </div><!-- /sec-visitor -->
+
+
+    <!-- ══════════════════════════════════════════════════
+         SECTION 3: Unlocked!
+    ══════════════════════════════════════════════════ -->
+    <div class="section" id="sec-unlocked">
+
+      <!-- Step indicator -->
+      <div class="steps">
+        <div class="step done"></div>
+        <div class="step done"></div>
+        <div class="step done"></div>
+      </div>
+
+      <!-- Embedded YouTube Video -->
+      <div class="yt-embed-wrap" id="embedWrap2">
+        <iframe id="ytEmbed2" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        <div class="embed-overlay"></div>
+      </div>
+
+      <div class="card">
+        <div class="unlock-success">
+          <div class="success-icon">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          </div>
+          <h2>Unlocked Successfully 🎉</h2>
+          <p>Thank you for subscribing! Here is your download link:</p>
+          <div class="download-link-display" id="revealedLink">—</div>
+          <a class="btn btn-success" id="downloadBtn" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            Download Now
+          </a>
+          <div class="divider" style="margin-top:20px">Done?</div>
+          <a class="btn btn-secondary" href="?" style="margin-top:0">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+            Create Your Own Unlock Link
+          </a>
+        </div>
+      </div>
+
+    </div><!-- /sec-unlocked -->
+
+  </div>
+</main>
+
+<footer>
+  Made with ❤️ by <a href="?">Sub4Unlock</a> &nbsp;·&nbsp; Lock your links, grow your channel.
+</footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <svg class="toast-icon" viewBox="0 0 24 24" id="toastIcon"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+  <span id="toastMsg">Copied!</span>
+</div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti"></canvas>
+
+<script>
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let currentYtLink = '';
+let currentDlLink = '';
+let toastTimer = null;
+let confettiAnim = null;
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  // Disable right-click
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  // Update unlock counter badge
+  updateCounter();
+
+  // Show loader then init
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    init();
+  }, 1200);
+});
+
+function init() {
+  const params = new URLSearchParams(window.location.search);
+  const data = params.get('data');
+
+  if (data) {
+    // Visitor mode
+    try {
+      const decoded = JSON.parse(atob(data));
+      currentYtLink = decoded.yt || '';
+      currentDlLink = decoded.dl || '';
+
+      // Check localStorage for already-unlocked state
+      const unlockKey = 'unlocked_' + btoa(currentDlLink).substring(0, 16);
+      if (localStorage.getItem(unlockKey) === 'true') {
+        showUnlockedSection();
+        return;
+      }
+
+      showSection('sec-visitor');
+      setupVisitorEmbed('ytEmbed', currentYtLink);
+    } catch(e) {
+      showToast('Invalid or corrupted link.', 'error');
+      showSection('sec-creator');
+    }
+  } else {
+    showSection('sec-creator');
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   SECTION MANAGEMENT
+══════════════════════════════════════════════════ */
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+/* ══════════════════════════════════════════════════
+   CREATOR — GENERATE LINK
+══════════════════════════════════════════════════ */
+function generateLink() {
+  const yt = document.getElementById('ytLink').value.trim();
+  const dl = document.getElementById('dlLink').value.trim();
+
+  if (!yt) { showToast('Please enter a YouTube link.', 'error'); return; }
+  if (!dl) { showToast('Please enter a download link.', 'error'); return; }
+  if (!isValidUrl(yt)) { showToast('YouTube URL looks invalid.', 'error'); return; }
+  if (!isValidUrl(dl)) { showToast('Download URL looks invalid.', 'error'); return; }
+
+  const payload = btoa(JSON.stringify({ yt, dl }));
+  const base = window.location.href.split('?')[0];
+  const generated = `${base}?data=${payload}`;
+
+  document.getElementById('generatedLink').textContent = generated;
+  const card = document.getElementById('outputCard');
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  showToast('Unlock link generated!', 'success');
+}
+
+function copyLink() {
+  const link = document.getElementById('generatedLink').textContent;
+  if (!link || link === '—') return;
+  navigator.clipboard.writeText(link).then(() => {
+    showToast('Link copied to clipboard!', 'success');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = link; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Link copied!', 'success');
+  });
+}
+
+function previewLink() {
+  const link = document.getElementById('generatedLink').textContent;
+  if (!link || link === '—') return;
+  window.location.href = link;
+}
+
+/* ══════════════════════════════════════════════════
+   VISITOR — EMBED
+══════════════════════════════════════════════════ */
+function setupVisitorEmbed(iframeId, ytUrl) {
+  const iframe = document.getElementById(iframeId);
+  if (!iframe) return;
+  const embedUrl = getYouTubeEmbedUrl(ytUrl);
+  if (embedUrl) {
+    iframe.src = embedUrl;
+  } else {
+    // Hide embed, show placeholder
+    const wrap = iframe.closest('.yt-embed-wrap');
+    if (wrap) wrap.style.display = 'none';
+  }
+}
+
+function getYouTubeEmbedUrl(url) {
+  try {
+    const u = new URL(url);
+    // Standard watch?v=
+    if (u.hostname.includes('youtube.com') && u.searchParams.get('v')) {
+      return `https://www.youtube.com/embed/${u.searchParams.get('v')}?autoplay=0&rel=0`;
+    }
+    // youtu.be short
+    if (u.hostname === 'youtu.be') {
+      const id = u.pathname.slice(1);
+      return `https://www.youtube.com/embed/${id}?autoplay=0&rel=0`;
+    }
+    // Channel URL — embed channel trailer
+    if (u.hostname.includes('youtube.com') && (u.pathname.includes('/channel/') || u.pathname.includes('/@'))) {
+      // Can't directly embed channels; show a search embed instead
+      return null;
+    }
+    return null;
+  } catch(e) { return null; }
+}
+
+/* ══════════════════════════════════════════════════
+   VISITOR — SUBSCRIBE FLOW
+══════════════════════════════════════════════════ */
+function openYouTube() {
+  window.open(currentYtLink, '_blank', 'noopener');
+
+  // Transition to verify state after short delay
+  setTimeout(() => {
+    document.getElementById('lockCard').style.display = 'none';
+    const verifyCard = document.getElementById('verifyCard');
+    verifyCard.style.display = 'block';
+    verifyCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Update step indicator
+    document.getElementById('s1').classList.remove('active');
+    document.getElementById('s1').classList.add('done');
+    document.getElementById('s2').classList.add('active');
+  }, 800);
+}
+
+function verifySubscription() {
+  // Show loading state
+  const btn = event.currentTarget;
+  const originalHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Verifying...';
+
+  setTimeout(() => {
+    btn.innerHTML = originalHTML;
+    btn.disabled = false;
+    // Persist unlock state
+    const unlockKey = 'unlocked_' + btoa(currentDlLink).substring(0, 16);
+    localStorage.setItem(unlockKey, 'true');
+    // Increment counter
+    incrementCounter();
+    showUnlockedSection();
+  }, 1800);
+}
+
+function showUnlockedSection() {
+  showSection('sec-unlocked');
+  setupVisitorEmbed('ytEmbed2', currentYtLink);
+  document.getElementById('revealedLink').textContent = currentDlLink;
+  document.getElementById('downloadBtn').href = currentDlLink;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(launchConfetti, 300);
+}
+
+/* ══════════════════════════════════════════════════
+   COUNTER (localStorage analytics)
+══════════════════════════════════════════════════ */
+function incrementCounter() {
+  let count = parseInt(localStorage.getItem('s4u_unlocks') || '0', 10);
+  count++;
+  localStorage.setItem('s4u_unlocks', count);
+  updateCounter();
+}
+
+function updateCounter() {
+  const count = parseInt(localStorage.getItem('s4u_unlocks') || '0', 10);
+  document.getElementById('visitCount').textContent = `${count} unlock${count !== 1 ? 's' : ''}`;
+}
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  const icon = document.getElementById('toastIcon');
+  document.getElementById('toastMsg').textContent = msg;
+
+  toast.className = 'toast ' + type;
+  if (type === 'success') {
+    icon.innerHTML = '<path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>';
+  } else {
+    icon.innerHTML = '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>';
+  }
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+/* ══════════════════════════════════════════════════
+   CONFETTI
+══════════════════════════════════════════════════ */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#FF0000','#FF4444','#FFFFFF','#FFD700','#FF6B6B','#FFA500'];
+  const pieces = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 100,
+    r: 4 + Math.random() * 6,
+    d: 12 + Math.random() * 8,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    tilt: Math.random() * 10 - 10,
+    tiltAngle: 0,
+    tiltAngleInc: 0.07 + Math.random() * 0.05
+  }));
+
+  let angle = 0;
+  let frame = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    angle += 0.01;
+    frame++;
+
+    pieces.forEach((p, i) => {
+      p.tiltAngle += p.tiltAngleInc;
+      p.y += (Math.cos(angle + p.d) + p.d / 10) * 1.8;
+      p.x += Math.sin(angle) * 1.5;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+
+      ctx.beginPath();
+      ctx.lineWidth = p.r;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 3, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 5);
+      ctx.stroke();
+    });
+
+    if (frame < 220) {
+      confettiAnim = requestAnimationFrame(draw);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  if (confettiAnim) cancelAnimationFrame(confettiAnim);
+  draw();
+}
+
+/* ══════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════ */
+function isValidUrl(str) {
+  try { new URL(str); return true; } catch(_) { return false; }
+}
+</script>
+</body>
+</html>
